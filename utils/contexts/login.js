@@ -1,5 +1,5 @@
 // TripsContext.js
-import { useLDClient } from "launchdarkly-react-client-sdk";
+import { useFlagsmith } from "flagsmith/react";
 import { createContext, useState, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
 
@@ -9,7 +9,7 @@ export default LoginContext;
 
 // Continue in TripsContext.js
 export const LoginProvider = ({ children }) => {
-  const client = useLDClient();
+  const flagsmith = useFlagsmith();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState({});
   const [email, setEmail] = useState({});
@@ -17,43 +17,32 @@ export const LoginProvider = ({ children }) => {
   const [launchClubStatus, setLaunchClubStatus] = useState("economy");
 
   const loginUser = async (user, email) => {
-    const context = await client?.getContext();
-    console.log("loginUser",context)
-    context.user.name = user;
-    context.user.email = email;
-    context.user.key = email;
+    console.log("loginUser", user, email);
     setIsLoggedIn(true);
     setUser(user);
     setEmail(email);
 
-    await client.identify(context);
+    // En Flagsmith, identify() reemplaza la identidad activa por completo
+    // (a diferencia de context.user.* en LaunchDarkly, que mutaba el objeto).
+    flagsmith.identify(email, { name: user, email });
   };
 
   const logoutUser = async () => {
-
     setIsLoggedIn(false);
     setUser("anonymous");
     setEnrolledInLaunchClub(false);
-    const context = client?.getContext();
-    context.user.name = "anonymous";
-    client.identify(context);
+    flagsmith.identify("anonymous");
   };
 
   const setPlaneContext = async (plane) => {
-    const context = await client?.getContext();
-    console.log("setPlaneContext",context)
-    context.experience.airplane = plane;
     console.log("Plane context registered for trip as - " + plane);
-    client.identify(context);
+    flagsmith.setTrait("airplane", plane);
   };
 
   const upgradeLaunchClub = async (status) => {
-    const context = await client?.getContext();
-    console.log("upgradeLaunchClub",context)
     setLaunchClubStatus(status);
-    context.user.launchclub = status;
     console.log("User upgraded to " + status + " status");
-    client.identify(context);
+    flagsmith.setTrait("launchclub", status);
   };
 
   return (

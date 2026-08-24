@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useFlags } from "launchdarkly-react-client-sdk";
 import ProductInventoryComponent from "./ProductInventoryComponent";
 import vrgame from "@/public/marketplace/vrgalaxy_image/vrgame.svg";
 import vrcamera from "@/public/marketplace/vrgalaxy_image/vrcamera.svg";

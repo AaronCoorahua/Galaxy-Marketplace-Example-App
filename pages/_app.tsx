@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
-import { useEffect } from "react";
-import { LDProvider, useLDClient } from "launchdarkly-react-client-sdk";
+import { FlagsmithProvider } from "flagsmith/react";
+import flagsmithClient from "@/utils/flagsmith/client";
 import NoSSRWrapper from "@/components/no-ssr";
 import { TripsProvider } from "@/utils/contexts/TripContext";
 import { LoginProvider } from "@/utils/contexts/login";
@@ -10,18 +10,14 @@ import Head from "next/head";
 import { PersonaProvider } from "@/components/personacontext";
 import { QuickCommandDialog } from "@/components/quickcommand";
 
-const context = {
-  kind: "user",
-  key: "user-key-123abcde",
-  email: "biz@face.dev",
-};
+// Identity + traits iniciales, equivalente al "context" de LaunchDarkly.
+const identity = "user-key-123abcde";
+const traits = { email: "biz@face.dev" };
 
 function AppWrapper({ Component, pageProps }: AppProps) {
-  const ldClient = useLDClient();
-
-  useEffect(() => {
-    ldClient?.track(process.env.NEXT_PUBLIC_LD_EVENT_KEY || "");
-  }, [ldClient]);
+  // Nota: Flagsmith no tiene un equivalente directo al evento custom
+  // `ldClient.track(eventKey)` de LaunchDarkly (no hay API de tracking
+  // de eventos arbitrarios en el SDK). Se elimina esa llamada.
 
   return (
     <NoSSRWrapper>
@@ -48,8 +44,15 @@ function AppWrapper({ Component, pageProps }: AppProps) {
 
 export default function MyApp(props: AppProps) {
   return (
-    <LDProvider clientSideID={process.env.NEXT_PUBLIC_LD_CLIENT_KEY || ""} context={context}>
+    <FlagsmithProvider
+      flagsmith={flagsmithClient}
+      options={{
+        environmentID: process.env.NEXT_PUBLIC_FLAGSMITH_ENV_KEY || "",
+        identity,
+        traits,
+      }}
+    >
       <AppWrapper {...props} />
-    </LDProvider>
+    </FlagsmithProvider>
   );
 }

@@ -1,9 +1,9 @@
 tasks: 
 - name: Start Workshop
   init: |
-   touch .env 
-   echo \NEXT_PUBLIC_LD_CLIENT_KEY='"<enter your client side key>"'\ >> .env 
-   echo \LD_SDK_KEY='"<enter your server side key>"'\ >> .env 
+   touch .env
+   echo \NEXT_PUBLIC_FLAGSMITH_ENV_KEY='"<enter your client-side environment key>"'\ >> .env
+   echo \FLAGSMITH_SERVER_KEY='"<enter your server-side environment key>"'\ >> .env
    npm install
   command: npm run dev
 

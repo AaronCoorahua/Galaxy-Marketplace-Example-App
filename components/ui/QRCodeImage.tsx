@@ -70,9 +70,6 @@ const QRCodeImage = () => {
   // }, []);
 
   return (
-    // The React SDK automatically converts flag keys with dashes and periods to camelCase.
-    // See this page for details: https://docs.launchdarkly.com/sdk/client-side/react/react-web#flag-keys
-
     <>
       <Dialog>
         <DialogTrigger asChild>

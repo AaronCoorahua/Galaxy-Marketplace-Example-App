@@ -1,7 +1,7 @@
 
 import { useEffect, useState, useContext } from "react";
 import { motion } from "framer-motion";
-import { useFlags, useLDClient } from "launchdarkly-react-client-sdk";
+import { useFlags, useFlagsmith } from "flagsmith/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import NavBar from "@/components/ui/navbar";
@@ -12,7 +12,6 @@ import { ReactSearchAutocomplete } from "react-search-autocomplete";
 import { AnimatePresence } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import LoginContext from "@/utils/contexts/login";
-import { setCookie } from "cookies-next";
 
 
 
@@ -27,10 +26,12 @@ export default function Marketplace() {
 
 {/* Step 1 code block */}
 
-  const LDClient = useLDClient();
-  const { storeAttentionCallout, featNewMenu} = useFlags();
+  const flagsmithClient = useFlagsmith();
+  const flags = useFlags(["store_attention_callout", "feat_new_menu"]);
+  const storeAttentionCallout = flags.store_attention_callout?.value as string;
+  const featNewMenu = flags.feat_new_menu?.enabled;
 
-  console.log("[LD] featNewMenu:", featNewMenu);
+  console.log("[Flagsmith] featNewMenu:", featNewMenu);
 
   {/* Step 1 code block */}
 
@@ -44,15 +45,13 @@ export default function Marketplace() {
 
 
   const addToCart = (item: any) => {
-
-    LDClient?.track("item-added", LDClient.getContext(), 1);
-
+    // Flagsmith no tiene un equivalente al tracking de eventos custom
+    // ("item-added") de LaunchDarkly, así que solo se actualiza el carrito.
     setCart([...cart, item]);
   };
 
   const storeAccessed = () => {
-    LDClient?.track("item-accessed", LDClient.getContext(), 1);
-
+    // Igual que arriba: sin equivalente de tracking de eventos en Flagsmith.
   };
 
 
@@ -268,10 +267,7 @@ export default function Marketplace() {
 
   function handleLogout() {
     logoutUser();
-    const context: any = LDClient?.getContext();
-    context.user.tier = null;
-    LDClient?.identify(context);
-    setCookie("ldcontext", context);
+    flagsmithClient.setTrait("tier", null);
   }
 
     useEffect(() => {

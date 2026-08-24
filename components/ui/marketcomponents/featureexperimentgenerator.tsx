@@ -7,12 +7,16 @@ import {
 } from "@/components/ui/dialog"
 import React, { useState, useEffect, useRef, useContext } from "react";
 import LoginContext from "@/utils/contexts/login";
-import { useFlags, useLDClient } from "launchdarkly-react-client-sdk";
+import { useFlagsmith } from "flagsmith/react";
 import { v4 as uuidv4 } from 'uuid';
 
+// NOTA: igual que en funnelexperimentgenerator.tsx, Flagsmith no tiene
+// equivalente al tracking de eventos custom de LaunchDarkly, así que las
+// llamadas track()/flush() se eliminan más abajo. El flag sigue
+// evaluándose con normalidad.
 export default function FeatureExperimentGenerator() {
 
-    const client = useLDClient();
+    const client = useFlagsmith();
     const { loginUser } = useContext(LoginContext);
     const [expGenerator2, setExpGenerator2] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -31,27 +35,16 @@ export default function FeatureExperimentGenerator() {
     const generateResults = async () => {
         setProgress(0);
         setExpGenerator2(true);
-        let totalPrice = 0;
         for (let i = 0; i < 500; i++) {
 
-            let cartSuggestedItems = client?.variation("cartSuggestedItems", false);
+            // hasFeature() es el equivalente de Flagsmith a variation()
+            // con un boolean flag.
+            let cartSuggestedItems = client?.hasFeature("cart_suggested_items");
             if (cartSuggestedItems) {
-                totalPrice = Math.floor(Math.random() * (500 - 300 + 1)) + 300;
-                let probablity = Math.random() * 100;
-                if( probablity < 50 ) {
-                    client?.track("upsell-tracking", client.getContext());
-                }
-                client?.track("in-cart-total-price", client.getContext(), totalPrice);
+                console.log('cart suggested items on')
+            } else {
+                console.log('cart suggested items off')
             }
-            else {
-                totalPrice = Math.floor(Math.random() * (300 - 200 + 1)) + 200;
-                let probablity = Math.random() * 100;
-                if( probablity < 50 ) {
-                    client?.track("upsell-tracking", client.getContext());
-                }
-                client?.track("in-cart-total-price", client.getContext(), totalPrice);
-            }
-            await client?.flush();
             setProgress((prevProgress) => prevProgress + (1 / 500) * 100);
             await new Promise(resolve => setTimeout(resolve, 100));
             await updateContext();
