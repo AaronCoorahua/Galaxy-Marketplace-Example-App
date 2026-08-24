@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useLDClient, useFlags } from "launchdarkly-react-client-sdk";
+import { useFlags } from "flagsmith/react";
 import { useToast } from "@/components/ui/use-toast";
 import galaxyMarketLogo from '@/public/market.png'
 import SuggestedItems from '@/components/ui/marketcomponents/suggestedItems';
@@ -32,12 +32,12 @@ interface InventoryItem {
 // @ts-nocheck
 export function StoreCart({ cart, setCart }: { cart: any; setCart: any }) {
   const router = useRouter();
-// Telling our code to use the LDClient.
-  const LDClient = useLDClient();
-  
-// LaunchDarkly Feature Flag turning on and off the suggested item component on the Store Cart page.
 
-  const { cartSuggestedItems } = useFlags();
+// Feature Flag de Flagsmith que activa/desactiva el componente de items
+// sugeridos en la página del carrito.
+
+  const flags = useFlags(["cart_suggested_items"]);
+  const cartSuggestedItems = flags.cart_suggested_items?.enabled;
 
   const totalCost = (cart || []).reduce(
     (total: number, item: InventoryItem) => total + Number(item.cost),
@@ -48,7 +48,7 @@ export function StoreCart({ cart, setCart }: { cart: any; setCart: any }) {
   const { toast } = useToast();
 
   const cartClick = () => {
-    LDClient?.track("cart-accessed", LDClient.getContext(), 1);
+    // Sin equivalente de tracking de eventos en Flagsmith.
   };
 
   const checkOut = () => {
@@ -62,16 +62,14 @@ export function StoreCart({ cart, setCart }: { cart: any; setCart: any }) {
   };
 
   const continueShopping = () => {
-    LDClient?.track("upsell-tracking", LDClient.getContext());
-    
     router.push("/marketplace");
   };
-  
-    // the checkOutTracking function below makes sure that the LDClient is not only active, but then calls the track method on that.  Then the track sends an "customer-checkout event" to LaunchDarkly.  The second parameter is the context of the event.  The third parameter is the value of the event.  In this case, the value is 1.  This is the only parameter that is required.  The fourth parameter is the metric value.  This is optional.
+
+    // Flagsmith no tiene equivalente al tracking de eventos custom de
+    // LaunchDarkly (customer-checkout / in-cart-total-price), así que
+    // checkOutTracking queda como no-op.
 
     const checkOutTracking = () => {
-      LDClient?.track("customer-checkout", LDClient.getContext(), 1);
-      LDClient?.track("in-cart-total-price", LDClient.getContext(), totalCost);
     };    
 
   return (

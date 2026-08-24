@@ -11,7 +11,6 @@ import vrcontrollers from "@/public/marketplace/vrgalaxy_image/vrcontrollers.svg
 import { Carousel } from 'react-responsive-carousel';
 import "react-responsive-carousel/lib/styles/carousel.min.css"; // requires a loader
 import galaxyMarketLogo from '@/public/market.png'
-import { useLDClient } from "launchdarkly-react-client-sdk";
 
 
 
@@ -28,8 +27,6 @@ interface InventoryItem {
 export default function SuggestedItems({ cart, setCart }: { cart: any, setCart: any }) {
 
     const [inventory, setInventory] = useState<InventoryItem[]>([]);
-    const LDClient = useLDClient();
-
 
     const totalCost = (cart || []).reduce(
         (total: number, item: InventoryItem) => total + Number(item.cost),
@@ -38,7 +35,7 @@ export default function SuggestedItems({ cart, setCart }: { cart: any, setCart: 
 
     const addedSuggestedItemToCart = (item: InventoryItem) => {
         setCart([...cart, item]);
-        LDClient?.track("upsell-tracking", LDClient.getContext());
+        // Sin equivalente de tracking de eventos ("upsell-tracking") en Flagsmith.
     }
 
     useEffect(() => {

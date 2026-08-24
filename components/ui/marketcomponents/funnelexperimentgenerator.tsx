@@ -5,12 +5,17 @@ import {
 } from "@/components/ui/dialog"
 import React, { useState, useEffect, useRef, useContext } from "react";
 import LoginContext from "@/utils/contexts/login";
-import { useFlags, useLDClient } from "launchdarkly-react-client-sdk";
+import { useFlagsmith } from "flagsmith/react";
 import { v4 as uuidv4 } from 'uuid';
 
-
+// NOTA IMPORTANTE: este generador simulaba un funnel experiment usando
+// client.track() de LaunchDarkly, que registra eventos custom con valores
+// de métrica en su dashboard de experimentación. Flagsmith no tiene un
+// SDK API equivalente para eventos custom, así que las llamadas track()
+// se eliminan: el flag SIGUE evaluándose y ramificando la lógica, pero
+// ya no queda ningún resultado registrado en Flagsmith para analizar.
 export default function FunnelExperimentGenerator() {
-    const client = useLDClient();
+    const client = useFlagsmith();
     const { loginUser } = useContext(LoginContext);
     const [expGenerator, setExpGenerator] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -27,64 +32,28 @@ export default function FunnelExperimentGenerator() {
     const generateResults = async () => {
         setProgress(0);
         setExpGenerator(true);
-        let totalPrice = 0;
-        let metric1 = 0;
-        let metric2 = 0;
-        let metric3 = 0;
-        let metric4 = 0;
 
         for (let i = 0; i < 500; i++) {
 
-            let flagvariation = client?.variation("storeAttentionCallout", "New Items");
+            let flagvariation = client?.getValue("store_attention_callout", { fallback: "New Items" });
 
             if (flagvariation === "Final Hours!") {
                 console.log('final hours')
-                metric1 = 90;
-                metric2 = 80;
-                metric3 = 60;
-                metric4 = 50;
-                totalPrice = Math.floor(Math.random() * (500 - 300 + 1)) + 300;
             }
             if (flagvariation === "Sale") {
                 console.log('sale')
-                metric1 = 60;
-                metric2 = 50;
-                metric3 = 30;
-                metric4 = 15;
-                totalPrice = Math.floor(Math.random() * (300 - 200 + 1)) + 200;
             }
             if (flagvariation === "New Items") {
                 console.log('new items')
-                metric1 = 60;
-                metric2 = 30;
-                metric3 = 20;
-                metric4 = 10;
-                totalPrice = Math.floor(Math.random() * (200 - 100 + 1)) + 100;
             }
 
-            let stage1metric = Math.random() * 100;
-            console.log('metric 1 ' + metric1)
-            if (stage1metric < metric1) {
-                client?.track("store-accessed", client.getContext());
-                let stage2metric = Math.random() * 100;
-
-                if (stage2metric < metric2) {
-                    client?.track("item-added", client.getContext())
-                    let stage3metric = Math.random() * 100;
-
-                    if (stage3metric < metric3) {
-                        client?.track("cart-accessed", client.getContext())
-                        let stage4metric = Math.random() * 100;
-
-                        if (stage4metric < metric4) {
-                            client?.track("customer-checkout", client.getContext())
-                            client?.track("in-cart-total-price", client.getContext(), totalPrice)
-                            
-                        }
-                    }
-                }
-            }
-            await client?.flush();
+            // El árbol de stage1..stage4 original solo determinaba qué
+            // eventos se trackeaban en LaunchDarkly para armar el funnel.
+            // Sin API de tracking de eventos en Flagsmith, ese árbol ya no
+            // tiene ningún efecto observable, así que se eliminó junto con
+            // las variables metric1..4 y totalPrice que solo alimentaban
+            // esas llamadas. La única lógica real que sigue funcionando es
+            // la evaluación del flag (flagvariation) arriba.
             setProgress((prevProgress) => prevProgress + (1 / 500) * 100);
             await new Promise(resolve => setTimeout(resolve, 100));
             await updateContext();

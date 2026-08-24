@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useFlags } from "launchdarkly-react-client-sdk";
+import { useFlags } from "flagsmith/react";
 import {
   Sheet,
   // SheetClose,
@@ -22,7 +22,6 @@ import {
 
 import { motion } from "framer-motion";
 
-import { useLDClient } from "launchdarkly-react-client-sdk";
 import { useToast } from "@/components/ui/use-toast";
 import galaxyMarketLogo from '@/public/market.png'
 
@@ -51,16 +50,15 @@ const ProductInventoryComponent = ({
   mainImg: any;
 }) => {
 
-// Call the LDClient
-  const LDClient = useLDClient();
-
   const { toast } = useToast();
-  
-// Using useFlags to call it to LaunchDarkly.
-  const { storeAttentionCallout, storeHeaders } = useFlags();
+
+// Trae los flags de Flagsmith usados por este componente.
+  const flags = useFlags(["store_attention_callout", "store_headers"]);
+  const storeAttentionCallout = flags.store_attention_callout?.value as string;
+  const storeHeaders = flags.store_headers?.enabled;
 
   async function storeOpened() {
-    LDClient?.track("store-accessed", LDClient.getContext(), 1);
+    // Sin equivalente de tracking de eventos en Flagsmith.
   }
 
   return (
