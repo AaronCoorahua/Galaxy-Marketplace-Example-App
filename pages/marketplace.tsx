@@ -27,9 +27,9 @@ export default function Marketplace() {
 {/* Step 1 code block */}
 
   const flagsmithClient = useFlagsmith();
-  const flags = useFlags(["store_attention_callout", "feat_new_menu"]);
+  const flags = useFlags(["store_attention_callout", "feat-new-menu"]);
   const storeAttentionCallout = flags.store_attention_callout?.value as string;
-  const featNewMenu = flags.feat_new_menu?.enabled;
+  const featNewMenu = flags["feat-new-menu"]?.enabled;
 
   console.log("[Flagsmith] featNewMenu:", featNewMenu);
 
